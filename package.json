@@ -6,6 +6,8 @@
     "@angular/core": "^20.0.7",
     "@angular/platform-browser": "^20.0.7",
     "@angular/platform-browser-dynamic": "^20.0.7",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "chart.js": "^4.5.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
@@ -17,6 +19,7 @@
   "description": "EduRoom - sistema web de gerenciamento de salas (Angular + NestJS)",
   "main": "index.js",
   "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "concurrently": "^10.0.5",
     "currently": "^0.0.8"

@@ -1,0 +1,5 @@
+{
+  "appId": "com.edurooms.app",
+  "appName": "EduRoom's",
+  "webDir": "frontend/dist/frontend/browser"
+}

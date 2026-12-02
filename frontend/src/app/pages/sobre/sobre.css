@@ -1,0 +1,144 @@
+
+.sobre-page {
+  min-height: 100vh;
+  padding: 55px 24px;
+  background: #f7f8fc;
+  color: #281d65;
+}
+
+.sobre-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* IDENTIFICAÇÃO */
+
+.sobre-tag {
+  display: inline-block;
+  color: #6826d9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+/* TÍTULO */
+
+.sobre-container h1 {
+  font-size: 36px;
+  font-weight: 800;
+  color: #281d65;
+  margin: 0 0 15px;
+  letter-spacing: -0.8px;
+}
+
+/* INTRODUÇÃO */
+
+.sobre-introducao {
+  background: #f0eafb;
+  border-left: 4px solid #6826d9;
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin: 25px 0 35px;
+  color: #55516b;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* CARTÕES */
+
+.sobre-card {
+  background: #ffffff;
+  padding: 27px 28px;
+  margin-bottom: 18px;
+  border: 1px solid #ebe7f3;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(40, 29, 101, 0.035);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sobre-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(40, 29, 101, 0.07);
+}
+
+/* TÍTULOS DOS CARTÕES */
+
+.sobre-card h2 {
+  color: #5720bd;
+  font-size: 20px;
+  font-weight: 750;
+  margin: 0 0 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eeeaf5;
+}
+
+/* TEXTOS */
+
+.sobre-card p,
+.sobre-card li {
+  color: #5c5870;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.sobre-card p {
+  margin: 0;
+}
+
+.sobre-card ul {
+  padding-left: 22px;
+  margin: 0;
+}
+
+.sobre-card li {
+  padding-left: 5px;
+  margin-bottom: 7px;
+}
+
+.sobre-card li::marker {
+  color: #6826d9;
+}
+
+/* EQUIPE */
+
+.equipe {
+  border-top: 4px solid #6826d9;
+  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
+}
+
+.equipe-descricao {
+  margin-top: 12px !important;
+  font-size: 13px !important;
+  color: #777286 !important;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .sobre-page {
+    padding: 35px 16px;
+  }
+
+  .sobre-container h1 {
+    font-size: 28px;
+  }
+
+  .sobre-introducao {
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .sobre-card {
+    padding: 21px 18px;
+  }
+
+  .sobre-card h2 {
+    font-size: 18px;
+  }
+
+  .sobre-card p,
+  .sobre-card li {
+    font-size: 13px;
+  }
+}

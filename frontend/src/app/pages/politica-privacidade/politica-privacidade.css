@@ -1,0 +1,153 @@
+
+.privacidade-page {
+  min-height: 100vh;
+  padding: 55px 24px;
+  background: #f7f8fc;
+  color: #281d65;
+}
+
+.privacidade-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* CABEÇALHO */
+
+.privacidade-tag {
+  display: inline-block;
+  color: #6826d9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.privacidade-container h1 {
+  font-size: 36px;
+  font-weight: 800;
+  color: #281d65;
+  margin: 0 0 15px;
+  letter-spacing: -0.8px;
+}
+
+/* INTRODUÇÃO */
+
+.introducao {
+  background: #f0eafb;
+  border-left: 4px solid #6826d9;
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin: 25px 0 35px;
+  color: #55516b;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* CARTÕES */
+
+.privacidade-card {
+  background: #ffffff;
+  padding: 25px 28px;
+  margin-bottom: 16px;
+  border: 1px solid #ebe7f3;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(40, 29, 101, 0.035);
+  counter-increment: secao;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.privacidade-container {
+  counter-reset: secao;
+}
+
+.privacidade-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(40, 29, 101, 0.07);
+}
+
+/* TÍTULOS DAS SEÇÕES */
+
+.privacidade-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #5720bd;
+  font-size: 19px;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+
+.privacidade-card h2::before {
+  content: counter(secao, decimal-leading-zero);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #eee7fb;
+  color: #6826d9;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* TEXTOS */
+
+.privacidade-card p {
+  color: #5c5870;
+  font-size: 14px;
+  line-height: 1.9;
+  margin: 0;
+  padding-left: 51px;
+}
+
+/* AVISO FINAL */
+
+.aviso {
+  margin-top: 28px;
+  padding: 17px 20px;
+  background: #ffffff;
+  border: 1px solid #ebe7f3;
+  border-radius: 10px;
+  color: #777286;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+  .privacidade-page {
+    padding: 35px 16px;
+  }
+
+  .privacidade-container h1 {
+    font-size: 28px;
+  }
+
+  .introducao {
+    padding: 18px;
+    font-size: 14px;
+  }
+
+  .privacidade-card {
+    padding: 20px 17px;
+  }
+
+  .privacidade-card h2 {
+    font-size: 16px;
+    gap: 10px;
+  }
+
+  .privacidade-card h2::before {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
+  .privacidade-card p {
+    padding-left: 44px;
+    font-size: 13px;
+  }
+}

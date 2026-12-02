@@ -92,3 +92,67 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* =============================== */
+/* Central de Acessibilidade       */
+/* =============================== */
+
+/* =============================== */
+/* Alto contraste                  */
+/* =============================== */
+
+html.edurooms-alto-contraste body,
+html.edurooms-alto-contraste #edurooms-conteudo {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+/* Mantém os elementos transparentes para evitar retângulos pretos */
+html.edurooms-alto-contraste #edurooms-conteudo * {
+  background: transparent !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Links e botões */
+html.edurooms-alto-contraste #edurooms-conteudo a,
+html.edurooms-alto-contraste #edurooms-conteudo button {
+  color: #ffeb3b !important;
+  border-color: #ffeb3b !important;
+}
+
+/* Campos de formulário */
+html.edurooms-alto-contraste #edurooms-conteudo input,
+html.edurooms-alto-contraste #edurooms-conteudo textarea,
+html.edurooms-alto-contraste #edurooms-conteudo select {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #ffeb3b !important;
+}
+
+/* Texto de orientação dos campos */
+html.edurooms-alto-contraste #edurooms-conteudo input::placeholder,
+html.edurooms-alto-contraste #edurooms-conteudo textarea::placeholder {
+  color: #fff !important;
+  opacity: 1;
+}
+
+/* Destaque ao navegar pelo teclado */
+html.edurooms-alto-contraste #edurooms-conteudo :focus-visible {
+  outline: 3px solid #ffeb3b !important;
+  outline-offset: 3px;
+}
+
+/* =============================== */
+/* Redução de animações            */
+/* =============================== */
+
+html.edurooms-reduzir-animacoes #edurooms-conteudo *,
+html.edurooms-reduzir-animacoes #edurooms-conteudo *::before,
+html.edurooms-reduzir-animacoes #edurooms-conteudo *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

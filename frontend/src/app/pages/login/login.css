@@ -907,3 +907,191 @@ button:focus-visible {
   }
 
 }
+/* ==========================================
+   RODAPÉ INSTITUCIONAL
+========================================== */
+
+.login-page {
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 35px 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.login-container {
+  width: calc(100% - 70px);
+  margin: auto 35px 35px;
+}
+
+.rodape-institucional {
+  position: relative;
+  z-index: 1;
+
+  display: grid;
+  grid-template-columns: minmax(245px, auto) 1fr auto;
+  align-items: center;
+  gap: 25px;
+
+  width: 100%;
+  min-height: 92px;
+  padding: 16px 34px;
+
+  color: #ffffff;
+  background: linear-gradient(135deg, #321078, #1c0c49);
+
+  border-top: 1px solid rgba(255,255,255,.18);
+}
+
+.rodape-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding-right: 25px;
+
+  color: #ffffff;
+  text-decoration: none;
+
+  border-right: 1px solid rgba(255,255,255,.35);
+}
+
+.rodape-marca-icone {
+  display: grid;
+  place-items: center;
+
+  width: 54px;
+  height: 54px;
+
+  background: rgba(255,255,255,.12);
+  border-radius: 13px;
+
+  font-size: 27px;
+}
+
+.rodape-marca-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rodape-marca-texto strong {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.rodape-marca-texto small {
+  color: #ded3ff;
+  font-size: 11px;
+}
+
+.rodape-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.rodape-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px;
+
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+
+  font-size: 13px;
+
+  transition: color .2s ease;
+}
+
+.rodape-links a:hover {
+  color: #c8afff;
+}
+
+.rodape-links a i {
+  font-size: 19px;
+}
+
+.rodape-redes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rodape-redes a {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: #ffffff;
+  font-size: 27px;
+
+  text-decoration: none;
+}
+
+.rodape-redes a:hover {
+  color: #c8afff;
+}
+
+/* TABLETS */
+
+@media (max-width: 1000px) {
+  .login-page {
+    padding-top: 24px;
+  }
+
+  .login-container {
+    width: calc(100% - 48px);
+    margin: auto 24px 24px;
+  }
+
+  .rodape-institucional {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .rodape-marca {
+    padding: 0 0 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,.25);
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 760px) {
+  .login-page {
+    padding-top: 20px;
+  }
+
+  .login-container {
+    width: calc(100% - 40px);
+    margin: auto 20px 20px;
+  }
+
+  .rodape-institucional {
+    padding: 20px 14px;
+  }
+
+  .rodape-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+
+  .rodape-links a {
+    justify-content: center;
+    white-space: normal;
+    font-size: 11px;
+  }
+}

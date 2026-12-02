@@ -1,0 +1,137 @@
+
+<div class="acessibilidade-area">
+
+  <button
+    type="button"
+    class="botao-acessibilidade"
+    (click)="alternarPainel()"
+    [attr.aria-expanded]="painelAberto()"
+    aria-controls="painel-acessibilidade"
+    aria-label="Abrir central de acessibilidade"
+  >
+    <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
+  </button>
+
+  @if (painelAberto()) {
+    <section
+      id="painel-acessibilidade"
+      class="painel-acessibilidade"
+      aria-label="Opções de acessibilidade"
+    >
+      <header class="painel-cabecalho">
+        <div>
+          <span class="painel-etiqueta">EDUROOM'S</span>
+          <h2>Acessibilidade</h2>
+        </div>
+
+        <button
+          type="button"
+          class="botao-fechar"
+          (click)="alternarPainel()"
+          aria-label="Fechar painel"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="opcao-acessibilidade">
+        <div>
+         <strong>Tamanho do conteúdo</strong>
+         <p>Aumente ou diminua a visualização das páginas.</p> 
+        </div>
+
+        <div class="controle-fonte">
+          <button
+            type="button"
+            (click)="diminuirFonte()"
+            [disabled]="tamanhoFonte() <= 80"
+            aria-label="Diminuir texto"
+          >
+            A−
+          </button>
+
+          <span>{{ tamanhoFonte() }}%</span>
+
+          <button
+            type="button"
+            (click)="aumentarFonte()"
+            [disabled]="tamanhoFonte() >= 130"
+            aria-label="Aumentar texto"
+          >
+            A+
+          </button>
+        </div>
+      </div>
+
+      <div class="opcao-acessibilidade">
+        <div>
+          <strong>Alto contraste</strong>
+          <p>Melhora a diferença entre cores.</p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-alternancia"
+          [class.ativo]="altoContraste()"
+          [attr.aria-pressed]="altoContraste()"
+          (click)="alternarContraste()"
+        >
+          {{ altoContraste() ? 'Ativado' : 'Desativado' }}
+        </button>
+      </div>
+
+      <div class="opcao-acessibilidade">
+        <div>
+          <strong>Reduzir animações</strong>
+          <p>Reduz movimentos e transições.</p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-alternancia"
+          [class.ativo]="reduzirAnimacoes()"
+          [attr.aria-pressed]="reduzirAnimacoes()"
+          (click)="alternarAnimacoes()"
+        >
+          {{ reduzirAnimacoes() ? 'Ativado' : 'Desativado' }}
+        </button>
+      </div>
+
+      <div class="opcao-vlibras">
+        <div>
+          <strong>VLibras</strong>
+          <p>Tradução de conteúdos para Libras.</p>
+        </div>
+
+        <button
+          type="button"
+          class="botao-vlibras"
+          [disabled]="vlibrasCarregando()"
+          (click)="abrirVlibras()"
+        >
+          @if (vlibrasCarregando()) {
+            Carregando...
+          } @else {
+            <i class="fa-solid fa-hands-asl-interpreting" aria-hidden="true"></i>
+            Abrir VLibras
+          }
+        </button>
+
+        @if (mensagemVlibras()) {
+          <p class="mensagem-vlibras" role="status">
+            {{ mensagemVlibras() }}
+          </p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="botao-restaurar"
+        (click)="restaurarPadrao()"
+      >
+        Restaurar padrão
+      </button>
+    </section>
+  }
+
+</div>

@@ -57,7 +57,17 @@ path: 'admin',
     import('./pages/leitor-qr/leitor-qr')
       .then(m => m.LeitorQrComponent),
 },
-
+  {
+  path: 'sobre',
+  loadComponent: () =>
+    import('./pages/sobre/sobre').then(m => m.SobreComponent)
+},
+  {
+  path: 'politica-privacidade',
+  loadComponent: () =>
+    import('./pages/politica-privacidade/politica-privacidade')
+      .then(m => m.PoliticaPrivacidadeComponent),
+},
   {
     path: '**',
     redirectTo: 'login'

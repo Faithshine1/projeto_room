@@ -14,7 +14,7 @@ import { AuthModule } from './auth/auth.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: ['backend/.env',  '.env'],
+      envFilePath:  '.env',
     }),
 
     MongooseModule.forRootAsync({

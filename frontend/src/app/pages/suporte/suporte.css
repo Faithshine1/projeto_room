@@ -1,0 +1,232 @@
+:host {
+  display: block;
+  min-height: 100%;
+  background: #f7f8fc;
+}
+
+.suporte-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 30px;
+}
+
+.suporte-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.etiqueta {
+  display: inline-block;
+  color: #5540b5;
+  background: #eeeaff;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.suporte-header h1 {
+  color: #29234c;
+  font-size: 30px;
+  margin: 16px 0 10px;
+}
+
+.suporte-header p {
+  color: #77758a;
+  font-size: 14px;
+}
+
+.suporte-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: start;
+}
+
+.card-suporte {
+  background: #fff;
+  border: 1px solid #e9e7f2;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(40, 29, 101, 0.04);
+}
+
+.titulo-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.icone {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeeaff;
+  color: #5139ae;
+  border-radius: 12px;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.titulo-card h2 {
+  font-size: 18px;
+  color: #29234c;
+  margin: 0 0 5px;
+}
+
+.titulo-card p {
+  font-size: 12px;
+  color: #858397;
+  margin: 0;
+}
+
+/* PERGUNTAS FREQUENTES */
+
+.pergunta-item {
+  border-bottom: 1px solid #eeeef3;
+}
+
+.pergunta-botao {
+  width: 100%;
+  padding: 17px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: none;
+  background: transparent;
+  color: #39354f;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pergunta-botao:hover {
+  color: #5139ae;
+}
+
+.seta {
+  font-size: 22px;
+  color: #6149c2;
+  padding-left: 10px;
+}
+
+.resposta {
+  color: #77758a;
+  font-size: 13px;
+  line-height: 1.7;
+  padding: 0 5px 17px;
+}
+
+/* FORMULÁRIO */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 17px;
+  gap: 7px;
+}
+
+.campo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #39354f;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #e2e0eb;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: #39354f;
+  background: #fff;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: #6348c5;
+  box-shadow: 0 0 0 3px rgba(99, 72, 197, 0.09);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.botao-enviar {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #3b23a8;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.botao-enviar:hover:not(:disabled) {
+  background: #2f1a8c;
+}
+
+.botao-enviar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mensagem-erro {
+  color: #c0392b;
+  font-size: 12px;
+}
+
+.aviso-formulario {
+  color: #858397;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.suporte-rodape {
+  text-align: center;
+  margin-top: 35px;
+  color: #77758a;
+  font-size: 13px;
+}
+
+.suporte-rodape a {
+  color: #5139ae;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.suporte-rodape a:hover {
+  text-decoration: underline;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 800px) {
+  .suporte-conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .suporte-container {
+    padding: 25px 15px;
+  }
+
+  .suporte-header h1 {
+    font-size: 25px;
+  }
+}

@@ -1,0 +1,162 @@
+<main class="suporte-container">
+
+  <header class="suporte-header">
+    <span class="etiqueta">CENTRAL DE AJUDA</span>
+
+    <h1>Como podemos ajudar?</h1>
+
+    <p>
+      Encontre respostas para suas dúvidas ou entre em contato
+      com a equipe do EduRoom’s.
+    </p>
+  </header>
+
+  <div class="suporte-conteudo">
+
+    <!-- PERGUNTAS FREQUENTES -->
+    <section class="card-suporte faq-card">
+
+      <div class="titulo-card">
+        <span class="icone">?</span>
+
+        <div>
+          <h2>Perguntas frequentes</h2>
+          <p>Confira algumas dúvidas comuns.</p>
+        </div>
+      </div>
+
+      <div class="lista-perguntas">
+
+        <div
+          class="pergunta-item"
+          *ngFor="let pergunta of perguntas"
+          [class.aberta]="pergunta.aberta"
+        >
+
+          <button
+            type="button"
+            class="pergunta-botao"
+            (click)="alternarPergunta(pergunta)"
+            [attr.aria-expanded]="pergunta.aberta"
+          >
+            <span>{{ pergunta.pergunta }}</span>
+
+            <span class="seta">
+              {{ pergunta.aberta ? '−' : '+' }}
+            </span>
+          </button>
+
+          <div class="resposta" *ngIf="pergunta.aberta">
+            {{ pergunta.resposta }}
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- FORMULÁRIO -->
+    <section class="card-suporte formulario-card">
+
+      <div class="titulo-card">
+        <span class="icone">✉</span>
+
+        <div>
+          <h2>Entre em contato</h2>
+          <p>Envie sua dúvida ou relate um problema.</p>
+        </div>
+      </div>
+
+      <form #formSuporte="ngForm" (ngSubmit)="enviarSolicitacao()">
+
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+
+          <input
+            id="nome"
+            type="text"
+            name="nome"
+            [(ngModel)]="nome"
+            placeholder="Digite seu nome"
+            required
+          >
+        </div>
+
+        <div class="campo">
+          <label for="email">Seu e-mail</label>
+
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Digite seu e-mail"
+            required
+            email
+          >
+        </div>
+
+        <div class="campo">
+          <label for="assunto">Assunto</label>
+
+          <select
+            id="assunto"
+            name="assunto"
+            [(ngModel)]="assunto"
+            required
+          >
+            <option value="" disabled>Selecione um assunto</option>
+            <option value="Problema no acesso">Problema no acesso</option>
+            <option value="Agendamento de salas">Agendamento de salas</option>
+            <option value="Minhas reservas">Minhas reservas</option>
+            <option value="Problema no sistema">Problema no sistema</option>
+            <option value="Outra dúvida">Outra dúvida</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="mensagem">Mensagem</label>
+
+          <textarea
+            id="mensagem"
+            name="mensagem"
+            [(ngModel)]="mensagem"
+            placeholder="Descreva sua dúvida ou problema..."
+            rows="5"
+            required
+          ></textarea>
+        </div>
+
+        <p class="mensagem-erro" *ngIf="mensagemErro">
+          {{ mensagemErro }}
+        </p>
+
+        <button
+          type="submit"
+          class="botao-enviar"
+          [disabled]="!formSuporte.valid"
+        >
+          Enviar solicitação
+        </button>
+
+        <p class="aviso-formulario">
+          Ao continuar, o Gmail será aberto com sua mensagem
+          preenchida para você enviar.
+        </p>
+
+      </form>
+
+    </section>
+
+  </div>
+
+  <footer class="suporte-rodape">
+    <p>Precisa de mais ajuda?</p>
+
+    <a href="mailto:suporte.edurooms@gmail.com">
+      suporte.edurooms@gmail.com
+    </a>
+  </footer>
+
+</main>

@@ -1,0 +1,81 @@
+<div class="perfil-container">
+
+  <!-- LINHA DO PERFIL -->
+  <div class="perfil-acoes">
+
+    <!-- CÍRCULO COM INICIAIS -->
+    <button
+      type="button"
+      class="avatar-botao"
+      (click)="alternarPainel()"
+      [attr.aria-expanded]="painelAberto"
+      aria-label="Mostrar informações do perfil"
+    >
+      {{ iniciais }}
+    </button>
+
+    <!-- NOME DO USUÁRIO -->
+    <span class="nome-usuario">
+      {{ nome }}
+    </span>
+
+    <!-- SAIR DA CONTA -->
+    <button
+      type="button"
+      class="botao-sair"
+      (click)="sairDaConta()"
+    >
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Sair da conta</span>
+    </button>
+
+  </div>
+
+  <!-- PAINEL DE INFORMAÇÕES -->
+  <div
+    class="painel-perfil"
+    *ngIf="painelAberto"
+  >
+
+    <div class="painel-cabecalho">
+
+      <div class="avatar-painel">
+        {{ iniciais }}
+      </div>
+
+      <div class="painel-identificacao">
+        <h3>Meu perfil</h3>
+        <span>{{ perfil }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="botao-fechar"
+        (click)="fecharPainel()"
+        aria-label="Fechar painel"
+      >
+        &times;
+      </button>
+
+    </div>
+
+    <div class="divisor"></div>
+
+    <div class="informacao">
+      <span>Nome completo</span>
+      <strong>{{ nome }}</strong>
+    </div>
+
+    <div class="informacao">
+      <span>E-mail</span>
+      <strong>{{ email }}</strong>
+    </div>
+
+    <div class="informacao">
+      <span>Tipo de acesso</span>
+      <strong>{{ perfil }}</strong>
+    </div>
+
+  </div>
+
+</div>

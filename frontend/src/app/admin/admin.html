@@ -1230,7 +1230,11 @@
                 <i class="fa-regular fa-clock"></i>
                 <span>
                   <small>Horário</small>
-                  <strong>{{ s.hora || 'Não informado' }}</strong>
+                  <strong>
+                     {{ s.horaFim
+                      ? s.hora + ' às ' + s.horaFim
+                     : (s.hora || 'Não informado') }}
+                  </strong>
                 </span>
               </div>
 
@@ -1561,5 +1565,89 @@
     </form>
 
   </dialog>
+  <!-- CONFIRMAÇÃO DE APROVAÇÃO OU RECUSA -->
+<dialog
+  #modalConfirmacao
+  class="approval-confirm-modal"
+  aria-labelledby="titulo-confirmacao"
+  (cancel)="cancelarModalConfirmacao($event)">
+
+  <div class="approval-confirm-content">
+
+    <div
+      class="approval-confirm-icon"
+      [class.reject]="acaoSelecionada === 'recusar'">
+
+      <i
+        class="fa-solid"
+        [ngClass]="acaoSelecionada === 'aprovar'
+          ? 'fa-check'
+          : 'fa-xmark'">
+      </i>
+
+    </div>
+
+    <h2 id="titulo-confirmacao">
+      {{ acaoSelecionada === 'aprovar'
+        ? 'Confirmar aprovação'
+        : 'Confirmar recusa' }}
+    </h2>
+
+    <p>
+      Deseja
+      {{ acaoSelecionada === 'aprovar' ? 'aprovar' : 'recusar' }}
+      esta reserva?
+    </p>
+
+    <div
+      class="approval-confirm-details"
+      *ngIf="solicitacaoSelecionada">
+
+      <strong>{{ solicitacaoSelecionada.nomeSala }}</strong>
+
+      <span>{{ solicitacaoSelecionada.solicitante }}</span>
+
+      <small>
+        {{ formatarData(solicitacaoSelecionada.data) }}
+        às {{ solicitacaoSelecionada.hora }}
+      </small>
+
+    </div>
+
+    <div class="approval-confirm-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="fecharModalConfirmacao()">
+
+        Cancelar
+
+      </button>
+
+      <button
+        type="button"
+        [class.approve-button]="acaoSelecionada === 'aprovar'"
+        [class.reject-button]="acaoSelecionada === 'recusar'"
+        (click)="confirmarAnaliseSolicitacao()">
+
+        <i
+          class="fa-solid"
+          [ngClass]="acaoSelecionada === 'aprovar'
+            ? 'fa-check'
+            : 'fa-xmark'">
+        </i>
+
+        {{ acaoSelecionada === 'aprovar'
+          ? 'Sim, aprovar'
+          : 'Sim, recusar' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
 
 </div>

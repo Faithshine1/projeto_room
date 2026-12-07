@@ -39,6 +39,7 @@ interface Solicitacao {
   criadaEm: string;
   data: string;
   hora: string;
+  horaFim?: string;
 }
 
 interface AgendamentoApi {
@@ -47,9 +48,11 @@ interface AgendamentoApi {
   materia: string;
   data: string;
   hora: string;
+  horaFim?: string;
   status: 'PENDENTE' | 'APROVADO' | 'REJEITADO';
   professor: string;
   criadaEm: string;
+
 }
 
 interface Usuario {
@@ -90,6 +93,12 @@ export class Admin implements OnInit {
 
   @ViewChild('modalUsuario', { static: true })
   modalUsuario!: ElementRef<HTMLDialogElement>;
+
+  @ViewChild('modalConfirmacao', { static: true })
+  modalConfirmacao!: ElementRef<HTMLDialogElement>;
+
+  solicitacaoSelecionada: Solicitacao | null = null;
+  acaoSelecionada: 'aprovar' | 'recusar' | null = null;
 
   secao: Secao = 'inicio';
 
@@ -203,16 +212,9 @@ export class Admin implements OnInit {
   }
 
   sair(): void {
-    const confirmar = window.confirm(
-      'Deseja sair do painel administrativo?'
-    );
-
-    if (!confirmar) return;
-
-    this.auth.sair();
-
-    void this.router.navigate(['/login']);
-  }
+  this.auth.sair();
+  void this.router.navigate(['/login']);
+}
 
   // ==========================================
   // NAVEGAÇÃO
@@ -377,7 +379,8 @@ export class Admin implements OnInit {
 
       criadaEm: agendamento.criadaEm,
       data,
-      hora
+      hora,
+      horaFim: agendamento.horaFim
     };
   }
 
@@ -1009,74 +1012,95 @@ export class Admin implements OnInit {
   // APROVAR OU RECUSAR SOLICITAÇÕES
   // ==========================================
 
-  async analisarSolicitacao(
-    id: string,
-    acao: 'aprovar' | 'recusar'
-  ): Promise<void> {
-    if (
-      this.processandoSolicitacao ||
-      this.carregando
-    ) return;
+ analisarSolicitacao(
+  id: string,
+  acao: 'aprovar' | 'recusar'
+): void {
+  if (this.processandoSolicitacao || this.carregando) return;
 
-    const solicitacao = this.solicitacoes.find(
-      item => item.id === id
+  const solicitacao = this.solicitacoes.find(
+    item => item.id === id
+  );
+
+  if (!solicitacao || solicitacao.status !== 'PENDENTE') return;
+
+  this.solicitacaoSelecionada = solicitacao;
+  this.acaoSelecionada = acao;
+
+  this.modalConfirmacao.nativeElement.showModal();
+}
+
+fecharModalConfirmacao(): void {
+  if (this.processandoSolicitacao) return;
+
+  this.modalConfirmacao.nativeElement.close();
+  this.solicitacaoSelecionada = null;
+  this.acaoSelecionada = null;
+}
+
+cancelarModalConfirmacao(evento: Event): void {
+  evento.preventDefault();
+  this.fecharModalConfirmacao();
+}
+
+async confirmarAnaliseSolicitacao(): Promise<void> {
+  const solicitacao = this.solicitacaoSelecionada;
+  const acao = this.acaoSelecionada;
+
+  if (
+    !solicitacao ||
+    !acao ||
+    this.processandoSolicitacao ||
+    this.carregando
+  ) return;
+
+  const id = solicitacao.id;
+
+  this.modalConfirmacao.nativeElement.close();
+  this.solicitacaoSelecionada = null;
+  this.acaoSelecionada = null;
+
+  this.mensagem = '';
+  this.erro = '';
+  this.processandoSolicitacao = id;
+
+  try {
+    await firstValueFrom(
+      this.http.patch(
+        `${this.apiAgendamentos}/${encodeURIComponent(id)}/${acao}`,
+        {}
+      )
     );
 
-    if (
-      !solicitacao ||
-      solicitacao.status !== 'PENDENTE'
-    ) return;
-
-    const confirmar = window.confirm(
-      `Deseja ${acao} a reserva de "${solicitacao.nomeSala}"?`
+    this.solicitacoes = this.ordenar(
+      this.solicitacoes.map(item =>
+        item.id === id
+          ? {
+              ...item,
+              status: acao === 'aprovar' ? 'APROVADA' : 'RECUSADA'
+            }
+          : item
+      )
     );
 
-    if (!confirmar) return;
+    this.mensagem = acao === 'aprovar'
+      ? 'Reserva aprovada com sucesso!'
+      : 'Reserva recusada com sucesso!';
 
-    this.mensagem = '';
-    this.erro = '';
-    this.processandoSolicitacao = id;
+    await this.carregarDados();
 
-    try {
-      await firstValueFrom(
-        this.http.patch(
-          `${this.apiAgendamentos}/${encodeURIComponent(id)}/${acao}`,
-          {}
-        )
-      );
+  } catch (error) {
+    this.erro = this.obterMensagemErro(
+      error,
+      'Não foi possível atualizar a reserva.'
+    );
 
-      this.solicitacoes = this.ordenar(
-        this.solicitacoes.map(item =>
-          item.id === id
-            ? {
-                ...item,
-                status: acao === 'aprovar'
-                  ? 'APROVADA'
-                  : 'RECUSADA'
-              }
-            : item
-        )
-      );
-
-      this.mensagem = acao === 'aprovar'
-        ? 'Reserva aprovada com sucesso!'
-        : 'Reserva recusada com sucesso!';
-
-      await this.carregarDados();
-
-    } catch (error) {
-      this.erro = this.obterMensagemErro(
-        error,
-        'Não foi possível atualizar a reserva.'
-      );
-
-    } finally {
-      this.processandoSolicitacao = null;
-      this.atualizarResumo();
-      this.cdr.markForCheck();
-    }
+  } finally {
+    this.processandoSolicitacao = null;
+    this.atualizarResumo();
+    this.cdr.markForCheck();
   }
-
+}
   // ==========================================
   // TRATAMENTO DE ERROS
   // ==========================================

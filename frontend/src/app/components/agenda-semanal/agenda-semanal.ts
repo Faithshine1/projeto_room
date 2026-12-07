@@ -801,6 +801,26 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
   // =========================================
   // VERIFICAR CONFLITOS
   // =========================================
+  private agendamentoOcupaHorario(
+  agendamento: any,
+  hora: string
+  ): boolean {
+  const inicioReserva = this.paraMinutos(
+    String(agendamento.hora).slice(0, 5)
+  );
+
+  const fimReserva = agendamento.horaFim
+    ? this.paraMinutos(String(agendamento.horaFim).slice(0, 5))
+    : inicioReserva + 60;
+
+  const inicioSlot = this.paraMinutos(hora.slice(0, 5));
+  const fimSlot = inicioSlot + 60;
+
+  return (
+    inicioSlot < fimReserva &&
+    inicioReserva < fimSlot
+  );
+  }
 
   private horarioOcupado(
     data: string,
@@ -817,9 +837,7 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
         this.extrairApenasData(agendamento.data) === data;
 
       const horaMatch =
-        String(agendamento.hora).slice(0, 5) ===
-        hora.slice(0, 5);
-
+      this.agendamentoOcupaHorario(agendamento, hora);
       const naoRejeitado =
         agendamento.status !== 'REJEITADO';
 
@@ -1142,9 +1160,12 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     const sala = this.form.sala;
     const materia = this.form.materia.trim() || 'Agendado';
 
-    const horasParaAgendar = [
-      ...new Set(this.horasSelecionadas)
-    ];
+    const reservaDiaTodo =
+    this.tipoReserva === 'dia' && this.diaTodo;
+
+    const horasParaAgendar = reservaDiaTodo
+    ? ['07:30']
+    : [...new Set(this.horasSelecionadas)];
 
     if (
       !sala ||
@@ -1218,6 +1239,9 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
             hora,
             materia,
           };
+          if (reservaDiaTodo) {
+           payload.horaFim = '17:30';
+          }
 
           const response = await fetch(this.apiUrl, {
 

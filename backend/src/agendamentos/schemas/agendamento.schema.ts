@@ -24,7 +24,10 @@ export class Agendamento {
   // Formato HH:MM
   @Prop({ required: true })
   hora: string;
-
+  // Horário final da reserva (HH:MM)
+  // Opcional para manter compatibilidade com reservas antigas
+  @Prop()
+  horaFim?: string;
   // Toda reserva nasce PENDENTE e só o admin muda isso
   @Prop({
     required: true,

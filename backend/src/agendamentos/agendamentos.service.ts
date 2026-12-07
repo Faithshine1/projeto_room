@@ -24,7 +24,19 @@ export class AgendamentosService {
     @InjectModel(Agendamento.name)
     private readonly agendamentoModel: Model<AgendamentoDocument>,
   ) {}
+private paraMinutos(hora: string): number {
+  const [h, m] = hora.split(':').map(Number);
+  return h * 60 + m;
+}
 
+private somarUmaHora(hora: string): string {
+  const minutos = this.paraMinutos(hora) + 60;
+
+  const h = String(Math.floor(minutos / 60)).padStart(2, '0');
+  const m = String(minutos % 60).padStart(2, '0');
+
+  return `${h}:${m}`;
+}
   private paraDto(a: AgendamentoDocument) {
     return {
       id: a._id.toString(),
@@ -37,6 +49,7 @@ export class AgendamentosService {
       professor: a.professor,
       professorId: a.professorId,
       criadaEm: a.criadaEm,
+      horaFim: a.horaFim,
     };
   }
 
@@ -71,6 +84,7 @@ export class AgendamentosService {
       sala?: string;
       data?: string;
       hora?: string;
+      horaFim?: string;
       materia?: string;
     },
     usuario: UsuarioLogado,
@@ -118,6 +132,7 @@ export class AgendamentosService {
       sala,
       data,
       hora,
+      horaFim: dados?.horaFim ? String(dados.horaFim).trim() : undefined,
       materia: String(dados?.materia ?? '').trim() || 'Agendado',
       dia: DIAS[dataLocal.getDay()],
       // Professor e id vêm do token, nunca do que o cliente enviar

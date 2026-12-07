@@ -16,20 +16,10 @@
         <p>{{ subtituloPagina }}</p>
       </div>
 
-      <div class="user-profile">
-        <div class="user-chip">
-          <span class="avatar">{{ iniciaisUsuario }}</span>
-          <span class="user-name">{{ nomeUsuario }}</span>
-        </div>
-
-        <button
-          type="button"
-          class="btn-logout"
-          (click)="logout()">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          Sair
-        </button>
-      </div>
+     <app-perfil
+     [nome]="nomeUsuario"
+     (sair)="logout()">
+      </app-perfil>
     </header>
 
     <!-- PAINEL INICIAL -->

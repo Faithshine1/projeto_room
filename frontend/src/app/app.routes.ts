@@ -68,6 +68,12 @@ path: 'admin',
     import('./pages/politica-privacidade/politica-privacidade')
       .then(m => m.PoliticaPrivacidadeComponent),
 },
+{
+   path: 'suporte',
+  loadComponent: () =>
+    import('./pages/suporte/suporte')
+      .then(m => m.SuporteComponent)
+},
   {
     path: '**',
     redirectTo: 'login'

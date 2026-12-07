@@ -22,6 +22,7 @@ import {
 
 import { Inicio } from '../../components/inicio/inicio';
 import { LeitorQrComponent } from '../leitor-qr/leitor-qr';
+import {PerfilComponent} from "../../components/perfil/perfil";
 
 export interface Room {
   id: string;
@@ -71,6 +72,7 @@ type FiltroStatusSala =
     MinhasReservasComponent,
     Inicio,
     LeitorQrComponent,
+    PerfilComponent
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',

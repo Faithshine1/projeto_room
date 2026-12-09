@@ -1095,3 +1095,19 @@ button:focus-visible {
     font-size: 11px;
   }
 }
+/* ACESSO DEMONSTRATIVO */
+.acesso-demonstrativo {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.acesso-demonstrativo p {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 12px 0;
+  color: #81798e;
+}
+
+.acesso-demonstrativo .btn-entrar {
+  margin-bottom: 8px;
+}

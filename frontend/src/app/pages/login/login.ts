@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, type Perfil } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -89,11 +89,38 @@ export class LoginComponent {
     }
   }
 
+    // ACESSO DEMONSTRATIVO
+  async entrarDemonstracao(perfil: Perfil): Promise<void> {
+    if (this.carregando) return;
+
+    this.erro = '';
+    this.carregando = true;
+
+    try {
+      const usuario = await this.auth.loginDemonstracao(perfil);
+
+      const sucesso = await this.router.navigate([
+        this.auth.rotaInicial(usuario.perfil)
+      ]);
+
+      if (!sucesso) {
+        this.auth.sair();
+        this.erro = 'Não foi possível abrir o sistema.';
+      }
+
+    } catch (error) {
+      this.erro = this.auth.mensagemDeErro(error);
+
+    } finally {
+      this.carregando = false;
+      this.cdr.markForCheck();
+    }
+  }
   // MOSTRAR OU OCULTAR SENHA
   alternarSenha(): void {
     this.mostrarSenha = !this.mostrarSenha;
   }
-
+  
   // LIMPAR MENSAGEM DE ERRO
   limparErro(): void {
     this.erro = '';

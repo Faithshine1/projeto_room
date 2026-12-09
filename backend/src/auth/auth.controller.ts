@@ -26,6 +26,11 @@ export class AuthController {
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto);
   }
+    // ACESSO DEMONSTRATIVO
+  @Post('demonstracao/:perfil')
+  loginDemonstracao(@Param('perfil') perfil: string) {
+    return this.auth.loginDemonstracao(perfil);
+  }
 
   // Qualquer usuário logado: devolve id, nome e perfil do token
   @Get('me')

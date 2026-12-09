@@ -45,6 +45,18 @@ export class AuthService {
     localStorage.removeItem(CHAVE_TOKEN);
     localStorage.removeItem(CHAVE_USUARIO);
   }
+    // ACESSO DEMONSTRATIVO
+  async loginDemonstracao(perfil: Perfil): Promise<UsuarioLogado> {
+    const resposta = await firstValueFrom(
+      this.http.post<LoginResposta>(
+        `${this.api}/demonstracao/${perfil}`,
+        {},
+      ),
+    );
+
+    this.salvarSessao(resposta);
+    return resposta.usuario;
+  }
 
   // Cabeçalhos com o token, para chamadas feitas com fetch()
   cabecalhos(extra: Record<string, string> = {}): Record<string, string> {

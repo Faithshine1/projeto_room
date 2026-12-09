@@ -317,6 +317,30 @@
           </button>
 
         </form>
+        <!-- ACESSO DEMONSTRATIVO -->
+<div class="acesso-demonstrativo">
+
+  <p>Acesso demonstrativo</p>
+
+  <button
+    type="button"
+    class="btn-entrar"
+    [disabled]="carregando"
+    (click)="entrarDemonstracao('PROFESSOR')"
+  >
+    Entrar como Professor
+  </button>
+
+  <button
+    type="button"
+    class="btn-entrar"
+    [disabled]="carregando"
+    (click)="entrarDemonstracao('GESTOR')"
+  >
+    Entrar como Gestor
+  </button>
+
+</div>
  
         <!-- RODAPÉ -->
         <footer class="login-rodape">

@@ -205,15 +205,20 @@
                   </ng-container>
 
                   <ng-template #slotVazio>
+                    @let ocupado = slotOcupado(datasDaSemana[i], hora);
 
                     <button
                       type="button"
                       class="slot-vazio"
-                      [disabled]="datasDaSemana[i] < dataMinima"
-                      [attr.aria-label]="'Reservar ' + dia + ' às ' + hora"
+                      [disabled]="datasDaSemana[i] < dataMinima || ocupado"
+                      [attr.aria-label]="(ocupado ? 'Ocupado: ' : 'Reservar ') + dia + ' às ' + hora"
                       (click)="abrirFormulario(datasDaSemana[i], hora)">
 
-                      <i class="fa-solid fa-plus"></i>
+                      @if (ocupado) {
+                        Ocupado
+                      } @else {
+                        <i class="fa-solid fa-plus"></i>
+                      }
 
                     </button>
 

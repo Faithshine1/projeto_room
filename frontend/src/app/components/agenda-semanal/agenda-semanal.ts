@@ -9,7 +9,7 @@ import {
   inject,
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DadosService } from '../../../Service/dados.service';
 import { environment } from '../../../environments/environment';
@@ -117,6 +117,16 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     `${this.baseApiUrl}/salas`;
 
   private readonly auth = inject(AuthService);
+  private readonly documento = inject(DOCUMENT);
+  private readonly cicloAgenda = new AbortController();
+  private atualizacaoTimer?: ReturnType<typeof setInterval>;
+  private consultaAgendamentos?: Promise<boolean>;
+
+  private readonly atualizarAgenda = (): void => {
+    if (this.documento.visibilityState === 'visible' && !this.enviandoSolicitacao) {
+      void this.carregarAgendamentos();
+    }
+  };
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -127,10 +137,24 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.carregarSalas();
-    this.carregarAgendamentos();
+    void this.carregarAgendamentos();
+
+    const janela = this.documento.defaultView;
+    if (janela) {
+      // Consulta a cada 10 segundos na aba visível e atualiza ao voltar.
+      this.atualizacaoTimer = setInterval(this.atualizarAgenda, 10_000);
+      this.documento.addEventListener('visibilitychange', this.atualizarAgenda);
+      janela.addEventListener('focus', this.atualizarAgenda);
+    }
   }
 
   ngOnDestroy(): void {
+    // Ao sair da Agenda, encerra o timer, remove os eventos e cancela a consulta.
+    clearInterval(this.atualizacaoTimer);
+    this.documento.removeEventListener('visibilitychange', this.atualizarAgenda);
+    this.documento.defaultView?.removeEventListener('focus', this.atualizarAgenda);
+    this.cicloAgenda.abort();
+
     if (this.avisoTimer) {
       clearTimeout(this.avisoTimer);
     }
@@ -738,12 +762,27 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
   // CARREGAR AGENDAMENTOS
   // =========================================
 
-  async carregarAgendamentos(): Promise<boolean> {
+  carregarAgendamentos(): Promise<boolean> {
+    if (this.cicloAgenda.signal.aborted) {
+      return Promise.resolve(false);
+    }
+
+    // Reutiliza a consulta em andamento quando duas atualizações coincidem.
+    this.consultaAgendamentos ??= this.buscarAgendamentos().finally(() => {
+      this.consultaAgendamentos = undefined;
+    });
+
+    return this.consultaAgendamentos;
+  }
+
+  private async buscarAgendamentos(): Promise<boolean> {
+    const { signal } = this.cicloAgenda;
 
     try {
 
       const response = await fetch(this.apiUrl, {
         cache: 'no-store',
+        signal,
         headers: this.auth.cabecalhos()
       });
 
@@ -763,6 +802,10 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
         );
       }
 
+      if (signal.aborted) {
+        return false;
+      }
+
       this.agendamentos = lista;
 
       this.dadosService.alterarAgendamentos(
@@ -777,12 +820,9 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
       return true;
 
     } catch (error) {
-
-      console.error(
-        'Erro ao buscar agendamentos:',
-        error
-      );
-
+      if (!signal.aborted) {
+        console.error('Erro ao buscar agendamentos:', error);
+      }
       return false;
     }
   }
@@ -850,6 +890,12 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Usa a mesma regra de sobreposição que impede reservas conflitantes.
+  slotOcupado(data: string, hora: string): boolean {
+    return this.horarioOcupado(data, hora);
+  }
+
+  // Exibe o cartão no horário inicial para evitar repetições ao longo do intervalo.
   getAgendamentoSlot(
     dia: string,
     hora: string

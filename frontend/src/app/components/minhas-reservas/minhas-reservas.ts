@@ -419,13 +419,11 @@ export class MinhasReservasComponent implements OnInit {
     );
   }
 
-  trackByReserva(
+  // A função de seta preserva o this quando o Angular chama o trackBy.
+  readonly trackByReserva = (
     index: number,
     agendamento: Agendamento
-  ): string | number {
-
-    return this.obterId(agendamento) || index;
-  }
+  ): string | number => this.obterId(agendamento) || index;
 
   // =====================================
   // REMOVER UMA RESERVA

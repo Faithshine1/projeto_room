@@ -326,6 +326,16 @@ button, input, select {
   color: #442194;
 }
 
+.agenda-slot-expandido {
+  position: relative;
+}
+
+.agenda-slot-expandido .agendamento {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
 .agendamento-sala {
   overflow: hidden;
   text-overflow: ellipsis;

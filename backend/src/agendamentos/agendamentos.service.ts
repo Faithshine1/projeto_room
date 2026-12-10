@@ -24,19 +24,10 @@ export class AgendamentosService {
     @InjectModel(Agendamento.name)
     private readonly agendamentoModel: Model<AgendamentoDocument>,
   ) {}
-private paraMinutos(hora: string): number {
-  const [h, m] = hora.split(':').map(Number);
-  return h * 60 + m;
-}
-
-private somarUmaHora(hora: string): string {
-  const minutos = this.paraMinutos(hora) + 60;
-
-  const h = String(Math.floor(minutos / 60)).padStart(2, '0');
-  const m = String(minutos % 60).padStart(2, '0');
-
-  return `${h}:${m}`;
-}
+  private paraMinutos(hora: string): number {
+    const [h, m] = hora.split(':').map(Number);
+    return h * 60 + m;
+  }
   private paraDto(a: AgendamentoDocument) {
     return {
       id: a._id.toString(),
@@ -50,6 +41,7 @@ private somarUmaHora(hora: string): string {
       professorId: a.professorId,
       criadaEm: a.criadaEm,
       horaFim: a.horaFim,
+      diaInteiro: a.diaInteiro,
     };
   }
 
@@ -85,6 +77,7 @@ private somarUmaHora(hora: string): string {
       data?: string;
       hora?: string;
       horaFim?: string;
+      diaInteiro?: boolean;
       materia?: string;
     },
     usuario: UsuarioLogado,
@@ -101,8 +94,24 @@ private somarUmaHora(hora: string): string {
       throw new BadRequestException('Data inválida. Use o formato AAAA-MM-DD.');
     }
 
-    if (!/^\d{2}:\d{2}$/.test(hora)) {
+    const formatoHora = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    const horaFim = dados?.horaFim == null ? undefined : String(dados.horaFim).trim();
+    const diaInteiro = dados?.diaInteiro === true;
+
+    if (!formatoHora.test(hora) ||
+      (horaFim !== undefined && !formatoHora.test(horaFim) && horaFim !== '24:00')) {
       throw new BadRequestException('Hora inválida. Use o formato HH:MM.');
+    }
+
+    if ((dados?.diaInteiro !== undefined && typeof dados.diaInteiro !== 'boolean') ||
+      (diaInteiro && (hora !== '07:30' || horaFim !== '17:30'))) {
+      throw new BadRequestException('O dia inteiro exige o intervalo de 07:30 a 17:30.');
+    }
+
+    const inicio = this.paraMinutos(hora);
+    const fim = horaFim ? this.paraMinutos(horaFim) : inicio + 60;
+    if (fim <= inicio || fim > 1440) {
+      throw new BadRequestException('O horário final deve ser posterior ao inicial e estar na mesma data.');
     }
 
     const [ano, mes, dia] = data.split('-').map(Number);
@@ -116,29 +125,42 @@ private somarUmaHora(hora: string): string {
       throw new BadRequestException('Essa data não existe.');
     }
 
-    // Não deixa duas reservas ativas (pendente/aprovada) na mesma sala, data e hora
-    const jaReservado = await this.agendamentoModel
-      .exists({ sala, data, hora, status: { $ne: 'REJEITADO' } })
-      .exec();
+    // Registros antigos não têm minutos indexados e, sem hora final, ocupam uma hora.
+    const reservasAntigas = await this.agendamentoModel
+      .find({ sala, data, status: { $ne: 'REJEITADO' }, minutosOcupados: { $exists: false } })
+      .select('hora horaFim').lean().exec();
 
-    if (jaReservado) {
+    if (reservasAntigas.some((reserva) => {
+      const inicioExistente = this.paraMinutos(reserva.hora);
+      const fimExistente = reserva.horaFim ? this.paraMinutos(reserva.horaFim) : inicioExistente + 60;
+      return inicio < fimExistente && inicioExistente < fim;
+    })) {
       throw new ConflictException(
         'Esse horário já está reservado para essa sala.',
       );
     }
 
-    // O status NUNCA vem do cliente: toda reserva começa PENDENTE
+    // O índice decide atomicamente qual solicitação simultânea pode ocupar o intervalo.
+    await this.agendamentoModel.init();
+    const minutosOcupados = Array.from({ length: fim - inicio }, (_, indice) => inicio + indice);
     const criado = await this.agendamentoModel.create({
       sala,
       data,
       hora,
-      horaFim: dados?.horaFim ? String(dados.horaFim).trim() : undefined,
+      horaFim,
+      diaInteiro,
+      minutosOcupados,
       materia: String(dados?.materia ?? '').trim() || 'Agendado',
       dia: DIAS[dataLocal.getDay()],
       // Professor e id vêm do token, nunca do que o cliente enviar
       professor: usuario.nome,
       professorId: usuario.id,
       status: 'PENDENTE',
+    }).catch((erro: unknown) => {
+      if (erro instanceof Error && 'code' in erro && erro.code === 11000) {
+        throw new ConflictException('Esse horário já está reservado para essa sala.');
+      }
+      throw erro;
     });
 
     return {
@@ -150,18 +172,20 @@ private somarUmaHora(hora: string): string {
   private async alterarStatus(id: string, status: StatusAgendamento) {
     this.validarId(id);
 
-    const agendamento = await this.agendamentoModel.findById(id).exec();
+    // A recusa libera os minutos na mesma operação que muda o status.
+    const alteracao = status === 'REJEITADO'
+      ? { $set: { status }, $unset: { minutosOcupados: 1 } }
+      : { $set: { status } };
+    const agendamento = await this.agendamentoModel
+      .findOneAndUpdate({ _id: id, status: 'PENDENTE' }, alteracao, { returnDocument: 'after' })
+      .exec();
 
     if (!agendamento) {
-      throw new NotFoundException('Agendamento não encontrado.');
-    }
-
-    if (agendamento.status !== 'PENDENTE') {
+      if (!(await this.agendamentoModel.exists({ _id: id }).exec())) {
+        throw new NotFoundException('Agendamento não encontrado.');
+      }
       throw new ConflictException('Esta reserva já foi analisada.');
     }
-
-    agendamento.status = status;
-    await agendamento.save();
 
     return {
       message:

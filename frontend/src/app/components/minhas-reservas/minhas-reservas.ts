@@ -2,11 +2,12 @@
 import {
   ChangeDetectorRef,
   Component,
+  OnDestroy,
   OnInit,
   inject
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
@@ -16,6 +17,8 @@ interface Agendamento {
   _id?: string;
   data?: string;
   hora?: string;
+  horaFim?: string;
+  diaInteiro?: boolean;
   sala?: string;
   materia?: string;
   status?: string;
@@ -34,7 +37,7 @@ type StatusReserva =
   templateUrl: './minhas-reservas.html',
   styleUrl: './minhas-reservas.css',
 })
-export class MinhasReservasComponent implements OnInit {
+export class MinhasReservasComponent implements OnInit, OnDestroy {
 
   agendamentos: Agendamento[] = [];
 
@@ -58,6 +61,18 @@ export class MinhasReservasComponent implements OnInit {
     `${environment.apiUrl.replace(/\/+$/, '')}/agendamentos/minhas`;
 
   private readonly auth = inject(AuthService);
+  private readonly documento = inject(DOCUMENT);
+  private readonly cicloReservas = new AbortController();
+  private atualizacaoTimer?: ReturnType<typeof setInterval>;
+  private consultando = false;
+  private versaoLista = 0;
+
+  private readonly atualizarStatus = (): void => {
+    if (this.documento.visibilityState === 'visible' &&
+      !this.removendoTodos && this.removendoIds.length === 0) {
+      void this.carregarAgendamentos(true);
+    }
+  };
 
   constructor(
     private cdr: ChangeDetectorRef
@@ -65,24 +80,44 @@ export class MinhasReservasComponent implements OnInit {
 
   ngOnInit(): void {
     void this.carregarAgendamentos();
+    if (this.documento.defaultView) {
+      this.atualizacaoTimer = setInterval(this.atualizarStatus, 10_000);
+      this.documento.addEventListener('visibilitychange', this.atualizarStatus);
+      this.documento.defaultView.addEventListener('focus', this.atualizarStatus);
+    }
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.atualizacaoTimer);
+    this.documento.removeEventListener('visibilitychange', this.atualizarStatus);
+    this.documento.defaultView?.removeEventListener('focus', this.atualizarStatus);
+    this.cicloReservas.abort();
   }
 
   // =====================================
   // CARREGAR AGENDAMENTOS
   // =====================================
 
-  async carregarAgendamentos(): Promise<void> {
+  async carregarAgendamentos(emSegundoPlano = false): Promise<void> {
 
-    if (this.carregando) {
+    const { signal } = this.cicloReservas;
+    if (this.consultando || signal.aborted) {
       return;
     }
 
-    this.carregando = true;
-    this.erro = '';
-    this.cdr.markForCheck();
+    this.consultando = true;
+    const versao = this.versaoLista;
+    // A atualização de status mantém a lista e os filtros visíveis.
+    if (!emSegundoPlano) {
+      this.carregando = true;
+      this.erro = '';
+      this.cdr.markForCheck();
+    }
 
     try {
       const response = await fetch(this.apiMinhas, {
+        cache: 'no-store',
+        signal,
         headers: this.auth.cabecalhos()
       });
 
@@ -93,6 +128,11 @@ export class MinhasReservasComponent implements OnInit {
       }
 
       const dados: unknown = await response.json();
+
+      // Uma resposta iniciada antes da remoção não pode recolocar a reserva na lista.
+      if (signal.aborted || versao !== this.versaoLista) {
+        return;
+      }
 
       if (!Array.isArray(dados)) {
         throw new Error(
@@ -109,18 +149,18 @@ export class MinhasReservasComponent implements OnInit {
         )
         .sort((a, b) => {
 
-          const dataA =
-            `${this.extrairApenasData(a.data)} ${a.hora ?? ''}`;
-
-          const dataB =
-            `${this.extrairApenasData(b.data)} ${b.hora ?? ''}`;
-
-          return dataA.localeCompare(dataB);
+          const porData = this.extrairApenasData(b.data)
+            .localeCompare(this.extrairApenasData(a.data));
+          return porData || this.formatarHora(a.hora).localeCompare(this.formatarHora(b.hora));
         });
 
       this.erro = '';
 
     } catch (error) {
+
+      if (signal.aborted || emSegundoPlano || versao !== this.versaoLista) {
+        return;
+      }
 
       console.error(
         'Erro ao carregar reservas:',
@@ -134,8 +174,9 @@ export class MinhasReservasComponent implements OnInit {
 
     } finally {
 
+      this.consultando = false;
       this.carregando = false;
-      this.cdr.markForCheck();
+      if (!signal.aborted) this.cdr.markForCheck();
 
     }
   }
@@ -242,6 +283,15 @@ export class MinhasReservasComponent implements OnInit {
     }
 
     return String(hora).slice(0, 5);
+  }
+
+  formatarIntervalo(reserva: Agendamento): string {
+    const inicio = this.formatarHora(reserva.hora);
+    if (!reserva.horaFim) return inicio;
+
+    // A etiqueta é explícita. O horário sozinho não identifica um dia inteiro antigo.
+    const etiqueta = reserva.diaInteiro === true ? ' (Dia inteiro)' : '';
+    return `${inicio} às ${this.formatarHora(reserva.horaFim)}${etiqueta}`;
   }
 
   // =====================================
@@ -484,6 +534,7 @@ export class MinhasReservasComponent implements OnInit {
         );
       }
 
+      this.versaoLista++;
       this.agendamentos = this.agendamentos.filter(
         agendamento =>
           this.obterId(agendamento) !== idTexto
@@ -568,6 +619,7 @@ export class MinhasReservasComponent implements OnInit {
         );
       }
 
+      this.versaoLista++;
       this.agendamentos = [];
       this.cdr.markForCheck();
 

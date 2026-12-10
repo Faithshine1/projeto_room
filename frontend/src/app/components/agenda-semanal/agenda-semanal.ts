@@ -890,47 +890,38 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Usa a mesma regra de sobreposição que impede reservas conflitantes.
-  slotOcupado(data: string, hora: string): boolean {
-    return this.horarioOcupado(data, hora);
-  }
+  get gradeSemanal() {
+    const grade = this.horarios.map(() =>
+      this.datasDaSemana.map((): { item?: any; linhas: number } | null => ({ linhas: 1 }))
+    );
 
-  // Exibe o cartão no horário inicial para evitar repetições ao longo do intervalo.
-  getAgendamentoSlot(
-    dia: string,
-    hora: string
-  ) {
-
-    const indice = this.diasSemana.indexOf(dia);
-
-    if (indice === -1) {
-      return undefined;
-    }
-
-    const dataAlvo = this.datasDaSemana[indice];
-
-    return this.agendamentos.find(agendamento => {
-
-      const salaMatch =
-        agendamento.sala === this.form.sala;
-
-      const dataMatch =
-        this.extrairApenasData(agendamento.data) === dataAlvo;
-
-      const horaMatch =
-        String(agendamento.hora).slice(0, 5) ===
-        hora.slice(0, 5);
-
-      const naoRejeitado =
-        agendamento.status !== 'REJEITADO';
-
-      return (
-        salaMatch &&
-        dataMatch &&
-        horaMatch &&
-        naoRejeitado
+    this.datasDaSemana.forEach((data, dia) => {
+      const reservas = this.agendamentos.filter(item =>
+        item.sala === this.form.sala &&
+        this.extrairApenasData(item.data) === data &&
+        item.status !== 'REJEITADO'
       );
+      const exibidas = new Set();
+
+      // A primeira célula recebe o cartão. As demais são cobertas pelo rowspan.
+      for (let linha = 0; linha < this.horarios.length; linha++) {
+        const item = reservas.find(reserva =>
+          !exibidas.has(reserva) && this.agendamentoOcupaHorario(reserva, this.horarios[linha])
+        );
+        if (!item) continue;
+
+        let fim = linha + 1;
+        while (fim < this.horarios.length && this.agendamentoOcupaHorario(item, this.horarios[fim])) {
+          grade[fim][dia] = null;
+          fim++;
+        }
+        grade[linha][dia] = { item, linhas: fim - linha };
+        exibidas.add(item);
+        linha = fim - 1;
+      }
     });
+
+    return grade;
   }
 
   // =========================================
@@ -1209,14 +1200,14 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     const reservaDiaTodo =
     this.tipoReserva === 'dia' && this.diaTodo;
 
-    const horasParaAgendar = reservaDiaTodo
-    ? ['07:30']
-    : [...new Set(this.horasSelecionadas)];
+    const horasParaVerificar = this.horasSelecionadas;
+    const hora = reservaDiaTodo ? '07:30' : this.form.hora;
+    const horaFim = reservaDiaTodo ? '17:30' : this.horaFim;
 
     if (
       !sala ||
       datas.length === 0 ||
-      horasParaAgendar.length === 0
+      horasParaVerificar.length === 0
     ) {
 
       this.enviandoSolicitacao = false;
@@ -1249,7 +1240,7 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
 
     if (
       datas.some(data =>
-        horasParaAgendar.some(hora =>
+        horasParaVerificar.some(hora =>
           this.horarioOcupado(data, hora, sala)
         )
       )
@@ -1267,81 +1258,34 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const esperado =
-      datas.length * horasParaAgendar.length;
+    const esperado = datas.length;
 
     let criados = 0;
     let mensagemErroServidor = '';
 
+    // Cada data gera uma reserva completa, com um único ID e status.
     for (const data of datas) {
+      try {
+        const payload = { sala, data, hora, horaFim, diaInteiro: reservaDiaTodo, materia };
+        const response = await fetch(this.apiUrl, {
+          method: 'POST',
+          headers: this.auth.cabecalhos({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(payload),
+        });
 
-      for (const hora of horasParaAgendar) {
-
-        try {
-
-          const payload: any = {
-            sala,
-            data,
-            hora,
-            materia,
-          };
-          if (reservaDiaTodo) {
-           payload.horaFim = '17:30';
-          }
-
-          const response = await fetch(this.apiUrl, {
-
-            method: 'POST',
-
-            headers: this.auth.cabecalhos({
-              'Content-Type': 'application/json',
-            }),
-
-            body: JSON.stringify(payload),
-
-          });
-
-          if (response.ok) {
-
-            criados++;
-
-          } else {
-
-            const erroJson = await response
-              .json()
-              .catch(() => ({}));
-
-            console.error(
-              'Erro retornado pela API NestJS:',
-              response.status,
-              erroJson
-            );
-
-            mensagemErroServidor =
-              Array.isArray(erroJson.message)
-                ? erroJson.message.join('; ')
-                : String(
-                    erroJson.message ||
-                    `Erro ${response.status} na API`
-                  );
-          }
-
-        } catch (error) {
-
-          console.error(
-            'Erro de conexão com o servidor:',
-            error
-          );
-
-          mensagemErroServidor =
-            'Sem conexão com o servidor NestJS. ' +
-            'Verifique a URL da API e o CORS.';
-
-          break;
+        if (response.ok) {
+          criados++;
+        } else {
+          const erroJson = await response.json().catch(() => ({}));
+          console.error('Erro retornado pela API NestJS:', response.status, erroJson);
+          mensagemErroServidor = Array.isArray(erroJson.message)
+            ? erroJson.message.join('; ')
+            : String(erroJson.message || `Erro ${response.status} na API`);
         }
-      }
-
-      if (mensagemErroServidor.startsWith('Sem conexão')) {
+      } catch (error) {
+        console.error('Erro de conexão com o servidor:', error);
+        mensagemErroServidor =
+          'Sem conexão com o servidor NestJS. Verifique a URL da API e o CORS.';
         break;
       }
     }
@@ -1374,7 +1318,7 @@ export class AgendaSemanalComponent implements OnInit, OnDestroy {
     if (criados < esperado) {
 
       this.mostrarAviso(
-        `Só ${criados} de ${esperado} horários ` +
+        `Só ${criados} de ${esperado} reservas ` +
         `foram solicitados. ${mensagemErroServidor}`,
         'erro'
       );

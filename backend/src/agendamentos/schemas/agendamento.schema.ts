@@ -28,6 +28,12 @@ export class Agendamento {
   // Opcional para manter compatibilidade com reservas antigas
   @Prop()
   horaFim?: string;
+
+  @Prop()
+  diaInteiro?: boolean;
+
+  @Prop({ type: [Number], default: undefined })
+  minutosOcupados?: number[];
   // Toda reserva nasce PENDENTE e só o admin muda isso
   @Prop({
     required: true,
@@ -48,3 +54,9 @@ export class Agendamento {
 }
 
 export const AgendamentoSchema = SchemaFactory.createForClass(Agendamento);
+
+// Garante exclusividade por minuto mesmo quando duas instâncias recebem solicitações simultâneas.
+AgendamentoSchema.index(
+  { sala: 1, data: 1, minutosOcupados: 1 },
+  { unique: true, partialFilterExpression: { minutosOcupados: { $exists: true } } },
+);

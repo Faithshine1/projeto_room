@@ -29,6 +29,10 @@ export class AuthService {
     return this.users.listar();
   }
 
+  alterarMeuNome(idAutenticado: string, nome: string) {
+    return this.users.alterarNome(idAutenticado, nome);
+  }
+
   alterarAtivo(id: string, ativo: boolean, idDoGestor: string) {
     if (id === idDoGestor && !ativo) {
       throw new BadRequestException('Você não pode desativar a própria conta.');

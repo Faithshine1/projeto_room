@@ -91,6 +91,18 @@ export class UsersService implements OnModuleInit {
     return this.paraDto(usuario);
   }
 
+  async alterarNome(idAutenticado: string, nome: string) {
+    // O ID vem da sessão e apenas o nome é gravado, mesmo se a conta mudar durante a requisição.
+    const usuario = await this.userModel.findOneAndUpdate(
+      { _id: idAutenticado, ativo: true },
+      { $set: { nome } },
+      { returnDocument: 'after', runValidators: true },
+    ).exec();
+    if (!usuario) throw new NotFoundException('Usuário ativo não encontrado.');
+
+    return { id: usuario.id as string, nome: usuario.nome, email: usuario.email, perfil: usuario.perfil };
+  }
+
   private paraDto(u: UserDocument) {
     return {
       id: u.id as string,

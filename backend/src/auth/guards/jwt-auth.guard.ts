@@ -16,7 +16,7 @@ export interface UsuarioLogado {
   perfil: Perfil;
 }
 
-export type RequestAutenticada = Request & { user: UsuarioLogado };
+export type RequestAutenticada = Request & { user: UsuarioLogado & { email: string } };
 
 // Exige login: header Authorization: Bearer <token>
 @Injectable()
@@ -48,6 +48,7 @@ export class JwtAuthGuard implements CanActivate {
     req.user = {
       id: usuario.id as string,
       nome: usuario.nome,
+      email: usuario.email,
       perfil: usuario.perfil,
     };
     return true;

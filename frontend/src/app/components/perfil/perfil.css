@@ -166,6 +166,63 @@
 
 /* ANIMAÇÃO */
 
+.perfil-container-lateral {
+  align-items: flex-start;
+}
+
+.painel-perfil-lateral {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(290px, calc(100vw - 30px));
+  box-sizing: border-box;
+}
+
+.perfil-edicao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.perfil-editar,
+.perfil-salvar,
+.informacao input {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #e8e4f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.perfil-editar,
+.perfil-salvar {
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.perfil-salvar {
+  background: var(--primary, #3b23a8);
+  color: #fff;
+}
+
+.informacao input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.perfil-erro {
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .painel-perfil-lateral {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+}
+
 @keyframes aparecer {
   from {
     opacity: 0;

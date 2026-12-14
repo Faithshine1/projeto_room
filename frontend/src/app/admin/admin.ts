@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth.service';
+import { PerfilComponent } from '../components/perfil/perfil';
 
 type Secao = 'inicio' | 'salas' | 'solicitacoes' | 'usuarios';
 
@@ -73,7 +74,7 @@ interface Dashboard {
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PerfilComponent],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -116,7 +117,9 @@ export class Admin implements OnInit {
   erroSolicitacoes = '';
   erroModal = '';
 
-  nomeAdministrador = 'Administrador';
+  get nomeAdministrador(): string {
+    return this.auth.usuario?.nome || 'Administrador';
+  }
 
   pesquisaSala = '';
   pesquisaSolicitacao = '';
@@ -177,7 +180,6 @@ export class Admin implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.carregarAdministrador();
     this.atualizarGrafico();
     void this.carregarDados();
     void this.carregarUsuarios();
@@ -186,21 +188,6 @@ export class Admin implements OnInit {
   // ==========================================
   // ADMINISTRADOR
   // ==========================================
-
-  private carregarAdministrador(): void {
-    try {
-      const salvo = localStorage.getItem('usuario');
-
-      if (salvo) {
-        const usuario = JSON.parse(salvo);
-
-        this.nomeAdministrador =
-          usuario.nome || 'Administrador';
-      }
-    } catch {
-      this.nomeAdministrador = 'Administrador';
-    }
-  }
 
   get iniciaisAdministrador(): string {
     return this.nomeAdministrador

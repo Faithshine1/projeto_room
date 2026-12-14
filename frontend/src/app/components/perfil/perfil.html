@@ -1,7 +1,7 @@
-<div class="perfil-container">
+<div class="perfil-container" [class.perfil-container-lateral]="gatilhoPersonalizado">
 
   <!-- LINHA DO PERFIL -->
-  <div class="perfil-acoes">
+  <div class="perfil-acoes" *ngIf="!gatilhoPersonalizado">
 
     <!-- CÍRCULO COM INICIAIS -->
     <button
@@ -30,10 +30,12 @@
     </button>
 
   </div>
+  <ng-content></ng-content>
 
   <!-- PAINEL DE INFORMAÇÕES -->
   <div
     class="painel-perfil"
+    [class.painel-perfil-lateral]="gatilhoPersonalizado"
     *ngIf="painelAberto"
   >
 
@@ -75,6 +77,30 @@
       <span>Tipo de acesso</span>
       <strong>{{ perfil }}</strong>
     </div>
+
+    <p *ngIf="carregando()" role="status">Carregando perfil…</p>
+    <p *ngIf="erro()" class="perfil-erro" role="alert">{{ erro() }}</p>
+
+    <button
+      *ngIf="!editando"
+      type="button"
+      class="perfil-editar"
+      [disabled]="carregando() || !nome"
+      (click)="editarNome()">
+      Editar nome
+    </button>
+
+    <form *ngIf="editando" (ngSubmit)="salvarNome()">
+      <div class="informacao">
+        <label for="meu-perfil-nome">Novo nome</label>
+        <input id="meu-perfil-nome" name="nome" [(ngModel)]="nomeEditado"
+          autocomplete="name" [disabled]="salvando()">
+      </div>
+      <div class="perfil-edicao-acoes">
+        <button class="perfil-salvar" type="submit" [disabled]="salvando()">Salvar</button>
+        <button class="perfil-editar" type="button" [disabled]="salvando()" (click)="cancelarEdicao()">Cancelar</button>
+      </div>
+    </form>
 
   </div>
 

@@ -236,6 +236,12 @@ button:focus-visible {
   gap: 11px;
 
   padding: 8px 5px 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .admin-avatar {

@@ -84,7 +84,9 @@ export class DashboardComponent implements OnInit {
     'http://localhost:3001/admin/salas';
 
   // USUÁRIO
-  nomeUsuario: string = 'Usuário';
+  get nomeUsuario(): string {
+    return this.auth.usuario?.nome || 'Usuário';
+  }
 
   // NAVEGAÇÃO E FILTROS
   activeCategory: ActiveCategory = 'inicio';
@@ -147,9 +149,7 @@ export class DashboardComponent implements OnInit {
     private router: Router,
     private http: HttpClient,
     private auth: AuthService,
-  ) {
-    this.nomeUsuario = this.auth.usuario?.nome || 'Usuário';
-  }
+  ) {}
 
   ngOnInit(): void {
     this.carregarSalasDoBackend();

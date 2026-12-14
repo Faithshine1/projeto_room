@@ -16,10 +16,7 @@
         <p>{{ subtituloPagina }}</p>
       </div>
 
-     <app-perfil
-     [nome]="nomeUsuario"
-     (sair)="logout()">
-      </app-perfil>
+      <app-perfil (sair)="logout()"></app-perfil>
     </header>
 
     <!-- PAINEL INICIAL -->

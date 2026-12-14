@@ -2,11 +2,13 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Patch,
   Post,
   Req,
   UseGuards,
+  ValidationPipe,
 } from '@nestjs/common';
 
 import { AuthService } from './auth.service.js';
@@ -15,6 +17,7 @@ import type { RequestAutenticada } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { Roles } from './roles.decorator.js';
 import { AlterarAtivoDto } from './users/dto/alterar-ativo.dto.js';
+import { AlterarNomeDto } from './users/dto/alterar-nome.dto.js';
 import { CreateUserDto } from './users/dto/criar.conta.dto.js';
 import { LoginDto } from './users/dto/login.dto.js';
 
@@ -32,11 +35,22 @@ export class AuthController {
     return this.auth.loginDemonstracao(perfil);
   }
 
-  // Qualquer usuário logado: devolve id, nome e perfil do token
+  // O guard consulta os dados atuais da conta no banco.
   @Get('me')
+  @Header('Cache-Control', 'no-store')
   @UseGuards(JwtAuthGuard)
   me(@Req() req: RequestAutenticada) {
     return req.user;
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  alterarMeuNome(
+    @Req() req: RequestAutenticada,
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    dto: AlterarNomeDto,
+  ) {
+    return this.auth.alterarMeuNome(req.user.id, dto.nome);
   }
 
   // ----- Gestão de contas: somente GESTOR -----

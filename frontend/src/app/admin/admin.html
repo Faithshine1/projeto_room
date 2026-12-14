@@ -68,18 +68,21 @@
 
     <div class="sidebar-footer">
 
-      <div class="admin-profile">
+      <app-perfil #perfilGestor [gatilhoPersonalizado]="true">
+      <button type="button" class="admin-profile" aria-label="Meu perfil"
+        [attr.aria-expanded]="perfilGestor.painelAberto" (click)="perfilGestor.alternarPainel()">
 
-        <div class="admin-avatar">
+        <span class="admin-avatar">
           {{ iniciaisAdministrador }}
-        </div>
+        </span>
 
-        <div class="admin-profile-info">
+        <span class="admin-profile-info">
           <strong>{{ nomeAdministrador }}</strong>
           <small>Administrador</small>
-        </div>
+        </span>
 
-      </div>
+      </button>
+      </app-perfil>
 
       <button
         type="button"

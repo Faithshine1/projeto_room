@@ -41,7 +41,7 @@
   right: 0;
   bottom: 72px;
   width: min(350px, calc(100vw - 32px));
-  max-height: min(75vh, 580px);
+  max-height: min(75vh, 580px, calc(100dvh - 112px));
   overflow-y: auto;
   padding: 22px;
   background: #fff;
@@ -198,4 +198,26 @@
   .painel-acessibilidade {
     width: min(340px, calc(100vw - 32px));
   }
+}
+
+:host-context(.edurooms-alto-contraste) .painel-acessibilidade,
+:host-context(.edurooms-alto-contraste) button {
+  background: #000;
+  border: 1px solid #fff;
+  color: #fff;
+  box-shadow: none;
+}
+
+:host-context(.edurooms-alto-contraste) .painel-acessibilidade :is(h2, strong, p, span),
+:host-context(.edurooms-alto-contraste) .painel-cabecalho .painel-etiqueta {
+  color: #fff;
+}
+
+:host-context(.edurooms-alto-contraste) button {
+  color: #ffeb3b;
+}
+
+:host-context(.edurooms-alto-contraste) .botao-alternancia.ativo {
+  background: #ffeb3b;
+  color: #000;
 }

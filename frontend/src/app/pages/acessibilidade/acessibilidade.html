@@ -4,10 +4,10 @@
   <button
     type="button"
     class="botao-acessibilidade"
-    (click)="alternarPainel()"
+    (click)="alternarPainel($event)"
     [attr.aria-expanded]="painelAberto()"
-    aria-controls="painel-acessibilidade"
-    aria-label="Abrir central de acessibilidade"
+    [attr.aria-controls]="painelAberto() ? 'painel-acessibilidade' : null"
+    aria-label="Central de acessibilidade"
   >
     <i class="fa-solid fa-universal-access" aria-hidden="true"></i>
   </button>
@@ -16,19 +16,19 @@
     <section
       id="painel-acessibilidade"
       class="painel-acessibilidade"
-      aria-label="Opções de acessibilidade"
+      aria-labelledby="titulo-acessibilidade"
     >
       <header class="painel-cabecalho">
         <div>
           <span class="painel-etiqueta">EDUROOM'S</span>
-          <h2>Acessibilidade</h2>
+          <h2 id="titulo-acessibilidade">Acessibilidade</h2>
         </div>
 
         <button
           type="button"
           class="botao-fechar"
-          (click)="alternarPainel()"
-          aria-label="Fechar painel"
+          (click)="fecharPainel()"
+          aria-label="Fechar central de acessibilidade"
         >
           <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
@@ -37,7 +37,7 @@
       <div class="opcao-acessibilidade">
         <div>
          <strong>Tamanho do conteúdo</strong>
-         <p>Aumente ou diminua a visualização das páginas.</p> 
+         <p>Ajusta a escala de todo o conteúdo das páginas, incluindo textos e controles.</p>
         </div>
 
         <div class="controle-fonte">
@@ -45,18 +45,18 @@
             type="button"
             (click)="diminuirFonte()"
             [disabled]="tamanhoFonte() <= 80"
-            aria-label="Diminuir texto"
+            aria-label="Diminuir tamanho do conteúdo"
           >
             A−
           </button>
 
-          <span>{{ tamanhoFonte() }}%</span>
+          <span aria-live="polite">{{ tamanhoFonte() }}%</span>
 
           <button
             type="button"
             (click)="aumentarFonte()"
             [disabled]="tamanhoFonte() >= 130"
-            aria-label="Aumentar texto"
+            aria-label="Aumentar tamanho do conteúdo"
           >
             A+
           </button>
@@ -65,7 +65,7 @@
 
       <div class="opcao-acessibilidade">
         <div>
-          <strong>Alto contraste</strong>
+          <strong id="rotulo-contraste">Alto contraste</strong>
           <p>Melhora a diferença entre cores.</p>
         </div>
 
@@ -74,6 +74,7 @@
           class="botao-alternancia"
           [class.ativo]="altoContraste()"
           [attr.aria-pressed]="altoContraste()"
+          aria-labelledby="rotulo-contraste"
           (click)="alternarContraste()"
         >
           {{ altoContraste() ? 'Ativado' : 'Desativado' }}
@@ -82,7 +83,7 @@
 
       <div class="opcao-acessibilidade">
         <div>
-          <strong>Reduzir animações</strong>
+          <strong id="rotulo-movimento">Reduzir animações</strong>
           <p>Reduz movimentos e transições.</p>
         </div>
 
@@ -91,6 +92,7 @@
           class="botao-alternancia"
           [class.ativo]="reduzirAnimacoes()"
           [attr.aria-pressed]="reduzirAnimacoes()"
+          aria-labelledby="rotulo-movimento"
           (click)="alternarAnimacoes()"
         >
           {{ reduzirAnimacoes() ? 'Ativado' : 'Desativado' }}

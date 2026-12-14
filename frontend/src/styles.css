@@ -86,9 +86,9 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -108,7 +108,7 @@ html.edurooms-alto-contraste #edurooms-conteudo {
 }
 
 /* Mantém os elementos transparentes para evitar retângulos pretos */
-html.edurooms-alto-contraste #edurooms-conteudo * {
+html.edurooms-alto-contraste #edurooms-conteudo :not(.chart-bar, .donut-chart, .legend-dot) {
   background: transparent !important;
   color: #fff !important;
   border-color: #fff !important;
@@ -145,13 +145,32 @@ html.edurooms-alto-contraste #edurooms-conteudo :focus-visible {
   outline-offset: 3px;
 }
 
+/* Mantém legíveis os dados dos gráficos quando os fundos decorativos são removidos. */
+html.edurooms-alto-contraste #edurooms-conteudo .chart-bar {
+  background: #ffeb3b !important;
+}
+
+html.edurooms-alto-contraste #edurooms-conteudo .bar-value {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html.edurooms-alto-contraste #edurooms-conteudo .donut-center {
+  background: #000 !important;
+}
+
+html.edurooms-alto-contraste #edurooms-conteudo :is(.donut-chart, .legend-dot) {
+  outline: 1px solid #fff;
+}
+
 /* =============================== */
 /* Redução de animações            */
 /* =============================== */
 
-html.edurooms-reduzir-animacoes #edurooms-conteudo *,
-html.edurooms-reduzir-animacoes #edurooms-conteudo *::before,
-html.edurooms-reduzir-animacoes #edurooms-conteudo *::after {
+html.edurooms-reduzir-animacoes,
+html.edurooms-reduzir-animacoes *,
+html.edurooms-reduzir-animacoes *::before,
+html.edurooms-reduzir-animacoes *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;

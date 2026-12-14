@@ -1,7 +1,10 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   Component,
+  ElementRef,
   HostListener,
+  Injector,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
@@ -11,8 +14,8 @@ import {
 
 declare global {
   interface Window {
-    VLibras?: {
-      Widget: new (endereco: string) => unknown;
+    VLibrasWidget?: {
+      initBtn?: HTMLElement;
     };
   }
 }
@@ -33,11 +36,16 @@ const CHAVE_PREFERENCIAS = 'edurooms-acessibilidade';
 })
 export class AcessibilidadeComponent implements OnInit, OnDestroy {
   private readonly plataforma = inject(PLATFORM_ID);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly enderecoApp = 'https://vlibras.gov.br/app';
   private readonly enderecoScript = `${this.enderecoApp}/vlibras-plugin.js`;
 
-  private vlibrasIniciado = false;
+  private acionador: HTMLElement | null = null;
+  private tentativaVlibras?: AbortController;
+  private timerVlibras?: number;
+  private timerCentral?: number;
 
   protected readonly painelAberto = signal(false);
   protected readonly tamanhoFonte = signal(100);
@@ -66,14 +74,77 @@ export class AcessibilidadeComponent implements OnInit, OnDestroy {
   // PAINEL
   // =========================
 
-  alternarPainel(): void {
-    this.painelAberto.update(aberto => !aberto);
+  alternarPainel(evento: MouseEvent): void {
+    if (this.painelAberto()) {
+      this.fecharPainel();
+    } else if (evento.currentTarget instanceof HTMLElement) {
+      this.abrirPainel(evento.currentTarget);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  abrirPeloRodape(evento: MouseEvent): void {
+    if (evento.defaultPrevented || evento.button !== 0 ||
+      evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    const botaoVlibras = window.VLibrasWidget?.initBtn;
+    if (evento.isTrusted && this.painelAberto() &&
+      botaoVlibras && evento.composedPath().includes(botaoVlibras)) {
+      this.abrirVlibras(true);
+      return;
+    }
+
+    const acionador = evento.target instanceof Element
+      ? evento.target.closest<HTMLElement>('[data-abrir-acessibilidade]')
+      : null;
+    if (!acionador) return;
+
+    evento.preventDefault();
+    this.abrirPainel(acionador);
+  }
+
+  private abrirPainel(acionador: HTMLElement): void {
+    if (this.timerCentral !== undefined) return;
+    const painelVlibras = this.painelVlibrasVisivel();
+    if (!painelVlibras) {
+      this.exibirPainel(acionador);
+      return;
+    }
+
+    // Usa o próprio X e aguarda a saída do tradutor antes de exibir a Central.
+    const fechar = painelVlibras.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]');
+    if (!fechar) return;
+    fechar.click();
+    const limite = Date.now() + 2_000;
+    const aguardarFechamento = () => {
+      this.timerCentral = undefined;
+      if (!this.painelVlibrasVisivel()) {
+        this.exibirPainel(acionador);
+      } else if (Date.now() < limite) {
+        this.timerCentral = window.setTimeout(aguardarFechamento, 16);
+      }
+    };
+    aguardarFechamento();
+  }
+
+  private exibirPainel(acionador: HTMLElement): void {
+    this.acionador = acionador;
+    this.painelAberto.set(true);
+    // Aguarda a inserção do painel no DOM antes de mover o foco.
+    afterNextRender(() => {
+      this.elemento.nativeElement.querySelector<HTMLElement>('.botao-fechar')?.focus();
+    }, { injector: this.injector });
+  }
+
+  fecharPainel(restaurarFoco = true): void {
+    this.painelAberto.set(false);
+    if (restaurarFoco) this.acionador?.focus();
+    this.acionador = null;
   }
 
   @HostListener('document:keydown.escape')
   fecharComEscape(): void {
     if (this.painelAberto()) {
-      this.painelAberto.set(false);
+      this.fecharPainel();
     }
   }
 
@@ -205,8 +276,8 @@ export class AcessibilidadeComponent implements OnInit, OnDestroy {
         this.tamanhoFonte.set(fonte);
       }
 
-      this.altoContraste.set(Boolean(salvo.altoContraste));
-      this.reduzirAnimacoes.set(Boolean(salvo.reduzirAnimacoes));
+      this.altoContraste.set(salvo.altoContraste === true);
+      this.reduzirAnimacoes.set(salvo.reduzirAnimacoes === true);
     } catch {
       // Dado salvo inválido: usa o padrão.
     }
@@ -216,108 +287,116 @@ export class AcessibilidadeComponent implements OnInit, OnDestroy {
   // VLIBRAS
   // =========================
 
-  abrirVlibras(): void {
+  abrirVlibras(jaAcionado = false): void {
     if (!this.navegador || this.vlibrasCarregando()) return;
 
     this.mensagemVlibras.set('');
 
-    // Já iniciado antes: só abre de novo.
-    if (this.vlibrasIniciado) {
-      this.acionarVlibras();
+    const painelVisivel = this.painelVlibrasVisivel();
+    if (painelVisivel) {
+      this.entregarFocoAoVlibras(painelVisivel);
       return;
     }
 
     this.vlibrasCarregando.set(true);
 
-    // O script já foi carregado em outra ocasião.
-    if (window.VLibras) {
-      this.iniciarVlibras();
-      return;
-    }
-
-    let script = document.querySelector<HTMLScriptElement>(
+    const tentativa = new AbortController();
+    this.tentativaVlibras = tentativa;
+    const existente = document.querySelector<HTMLScriptElement>(
       `script[src="${this.enderecoScript}"]`
     );
+    const script = existente ?? document.createElement('script');
 
-    if (!script) {
-      script = document.createElement('script');
+    if (!existente) {
       script.src = this.enderecoScript;
       script.async = true;
-      document.body.appendChild(script);
     }
 
     script.addEventListener(
       'load',
-      () => this.iniciarVlibras(),
-      { once: true }
+      () => { script.dataset['vlibrasCarregado'] = 'true'; },
+      { once: true, signal: tentativa.signal }
     );
 
     script.addEventListener(
       'error',
       () => {
-        this.vlibrasCarregando.set(false);
-        this.mensagemVlibras.set(
-          'Não foi possível carregar o VLibras. Verifique sua conexão.'
-        );
+        script.remove();
+        this.finalizarVlibras('Não foi possível carregar o VLibras. Verifique sua conexão e tente novamente.');
       },
-      { once: true }
+      { once: true, signal: tentativa.signal }
     );
+
+    // O script oficial inicializa o widget. O botão público só aparece quando ele está pronto.
+    if (!existente && !window.VLibrasWidget?.initBtn?.isConnected) {
+      document.body.appendChild(script);
+    }
+    const limite = Date.now() + 10_000;
+    let acionado = jaAcionado;
+    const aguardar = () => {
+      if (tentativa.signal.aborted) return;
+      const botao = window.VLibrasWidget?.initBtn;
+      if (!acionado && botao?.isConnected) {
+        acionado = true;
+        botao.click();
+      }
+      const painel = this.painelVlibrasVisivel();
+      if (painel) {
+        this.finalizarVlibras('');
+        this.entregarFocoAoVlibras(painel);
+        return;
+      }
+      if (Date.now() >= limite) {
+        // Se o script já executou, a próxima tentativa reutiliza a instância.
+        if (script.dataset['vlibrasCarregado'] !== 'true') script.remove();
+        this.finalizarVlibras('O VLibras não respondeu. Tente novamente.');
+        return;
+      }
+      this.timerVlibras = window.setTimeout(aguardar, acionado ? 16 : 100);
+    };
+    aguardar();
   }
 
-  private iniciarVlibras(): void {
-    try {
-      // O HTML com o atributo "vw" já está no template do componente.
-      new window.VLibras!.Widget(this.enderecoApp);
-
-      this.vlibrasIniciado = true;
-      this.aguardarBotao();
-    } catch (erro) {
-      console.error('Erro ao iniciar o VLibras:', erro);
-
-      this.vlibrasCarregando.set(false);
-      this.mensagemVlibras.set(
-        'Não foi possível iniciar o VLibras. Tente novamente.'
-      );
+  private entregarFocoAoVlibras(painel: HTMLElement): void {
+    // O botão desabilitado durante o carregamento pode devolver o foco ao documento.
+    const foco = document.activeElement;
+    if (foco === document.body || this.elemento.nativeElement.contains(foco)) {
+      painel.querySelector<HTMLButtonElement>('button[aria-label="Fechar"]')?.focus({ preventScroll: true });
     }
+    this.fecharPainel(false);
   }
 
-  // O widget monta o botão dele de forma assíncrona.
-  private aguardarBotao(tentativa = 0): void {
-    const botao = document.querySelector<HTMLElement>('[vw-access-button]');
+  private painelVlibrasVisivel(): HTMLElement | null {
+    const painel = document.getElementById('vlibras-app-root')?.shadowRoot
+      ?.querySelector<HTMLElement>('#vlibras-app');
+    if (!painel) return null;
 
-    if (botao?.querySelector('img')) {
-      this.acionarVlibras();
-      return;
-    }
-
-    if (tentativa >= 40) {
-      this.acionarVlibras();
-      return;
-    }
-
-    window.setTimeout(() => this.aguardarBotao(tentativa + 1), 250);
+    // O widget mantém o painel no DOM após o X e o desloca para fora da tela.
+    const { visibility, opacity } = window.getComputedStyle(painel);
+    const { top, bottom, left, right, width, height } = painel.getBoundingClientRect();
+    return visibility !== 'hidden' && opacity !== '0' &&
+      width > 0 && height > 0 && top < window.innerHeight && bottom > 0 &&
+      left < window.innerWidth && right > 0 ? painel : null;
   }
 
-  private acionarVlibras(): void {
-    const botao = document.querySelector<HTMLElement>('[vw-access-button]');
-
+  private finalizarVlibras(mensagem: string): void {
+    this.cancelarEsperaVlibras();
     this.vlibrasCarregando.set(false);
+    this.mensagemVlibras.set(mensagem);
+  }
 
-    if (!botao) {
-      this.mensagemVlibras.set(
-        'O VLibras não respondeu. Recarregue a página e tente de novo.'
-      );
-      return;
+  private cancelarEsperaVlibras(): void {
+    this.tentativaVlibras?.abort();
+    this.tentativaVlibras = undefined;
+    if (this.timerVlibras !== undefined) {
+      window.clearTimeout(this.timerVlibras);
+      this.timerVlibras = undefined;
     }
-
-    botao.click();
-
-    this.mensagemVlibras.set(
-      'VLibras acionado. Use esta opção novamente para reabrir o tradutor.'
-    );
   }
 
   ngOnDestroy(): void {
+    this.cancelarEsperaVlibras();
+    if (this.timerCentral !== undefined) window.clearTimeout(this.timerCentral);
     // Remove os efeitos da tela, mas mantém as preferências salvas.
     this.limparEfeitos();
   }

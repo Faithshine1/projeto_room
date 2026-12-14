@@ -14,9 +14,9 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getStatus()).toBe('Hello World!');
+  describe('status', () => {
+    it('informa que o servidor está ativo', () => {
+      expect(appController.getStatus()).toBe('Status: Servidor Ativo!');
     });
   });
 });

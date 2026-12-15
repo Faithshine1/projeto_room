@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://projeto-room-n7ep.vercel.app/sitemap.xml

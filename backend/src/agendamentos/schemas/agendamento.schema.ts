@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, SchemaTypes } from 'mongoose';
+import { tiposDeNotificacao, type EventoNotificacao, type TipoNotificacao } from '../notificacao.js';
 
 export type AgendamentoDocument = HydratedDocument<Agendamento>;
 
@@ -49,6 +50,10 @@ export class Agendamento {
   @Prop()
   professorId?: string;
 
+  // No máximo um evento por etapa da reserva, invisível nas respostas da API.
+  @Prop({ type: SchemaTypes.Mixed, select: false })
+  notificacoes?: Partial<Record<TipoNotificacao, EventoNotificacao>>;
+
   @Prop({ default: () => new Date().toISOString() })
   criadaEm: string;
 }
@@ -60,3 +65,13 @@ AgendamentoSchema.index(
   { sala: 1, data: 1, minutosOcupados: 1 },
   { unique: true, partialFilterExpression: { minutosOcupados: { $exists: true } } },
 );
+
+for (const tipo of tiposDeNotificacao) {
+  const campo = `notificacoes.${tipo}`;
+  AgendamentoSchema.index({
+    [`${campo}.estado`]: 1,
+    [`${campo}.disponivelEm`]: 1,
+  }, {
+    partialFilterExpression: { [`${campo}.estado`]: { $exists: true } },
+  });
+}

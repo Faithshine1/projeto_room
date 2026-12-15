@@ -14,6 +14,10 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
+  // Pode ser configurado separadamente, sem trocar o e-mail de login.
+  @Prop({ type: String, trim: true, lowercase: true, select: false })
+  emailNotificacoes?: string;
+
   // select: false -> a senha (hash) não vem nas consultas comuns
   @Prop({ required: true, select: false })
   senha: string;

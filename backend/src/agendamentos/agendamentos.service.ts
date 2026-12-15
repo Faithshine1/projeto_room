@@ -9,6 +9,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import type { UsuarioLogado } from '../auth/guards/jwt-auth.guard.js';
+import { novoEventoNotificacao } from './notificacao.js';
+import { NotificacoesService } from './notificacoes.service.js';
 
 import {
   Agendamento,
@@ -23,6 +25,7 @@ export class AgendamentosService {
   constructor(
     @InjectModel(Agendamento.name)
     private readonly agendamentoModel: Model<AgendamentoDocument>,
+    private readonly notificacoes?: NotificacoesService,
   ) {}
   private paraMinutos(hora: string): number {
     const [h, m] = hora.split(':').map(Number);
@@ -143,6 +146,7 @@ export class AgendamentosService {
     // O índice decide atomicamente qual solicitação simultânea pode ocupar o intervalo.
     await this.agendamentoModel.init();
     const minutosOcupados = Array.from({ length: fim - inicio }, (_, indice) => inicio + indice);
+    const notificar = usuario.perfil === 'PROFESSOR' && this.notificacoes?.habilitado();
     const criado = await this.agendamentoModel.create({
       sala,
       data,
@@ -156,12 +160,15 @@ export class AgendamentosService {
       professor: usuario.nome,
       professorId: usuario.id,
       status: 'PENDENTE',
+      ...(notificar ? { notificacoes: { solicitacao: novoEventoNotificacao() } } : {}),
     }).catch((erro: unknown) => {
       if (erro instanceof Error && 'code' in erro && erro.code === 11000) {
         throw new ConflictException('Esse horário já está reservado para essa sala.');
       }
       throw erro;
     });
+
+    if (notificar) await this.notificacoes?.aposReserva(criado._id.toString(), 'solicitacao');
 
     return {
       message: 'Solicitação enviada! Aguardando aprovação do administrador.',
@@ -172,10 +179,11 @@ export class AgendamentosService {
   private async alterarStatus(id: string, status: StatusAgendamento) {
     this.validarId(id);
 
+    const notificar = status === 'APROVADO' && this.notificacoes?.habilitado();
     // A recusa libera os minutos na mesma operação que muda o status.
     const alteracao = status === 'REJEITADO'
       ? { $set: { status }, $unset: { minutosOcupados: 1 } }
-      : { $set: { status } };
+      : { $set: { status, ...(notificar ? { 'notificacoes.aprovacao': novoEventoNotificacao() } : {}) } };
     const agendamento = await this.agendamentoModel
       .findOneAndUpdate({ _id: id, status: 'PENDENTE' }, alteracao, { returnDocument: 'after' })
       .exec();
@@ -186,6 +194,8 @@ export class AgendamentosService {
       }
       throw new ConflictException('Esta reserva já foi analisada.');
     }
+
+    if (notificar) await this.notificacoes?.aposReserva(id, 'aprovacao');
 
     return {
       message:

@@ -116,4 +116,10 @@ export class UsersService implements OnModuleInit {
   buscarPorId(id: string) {
     return this.userModel.findById(id).exec();
   }
+
+  async buscarEmailNotificacoes(id: string): Promise<string | undefined> {
+    const usuario = await this.userModel.findOne({ _id: id, ativo: true, perfil: 'PROFESSOR' })
+      .select('+emailNotificacoes').exec();
+    return usuario?.emailNotificacoes;
+  }
 }
